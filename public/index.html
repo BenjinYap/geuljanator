@@ -19,7 +19,13 @@
   <main id="app" hidden>
     <section id="output">
       <p id="empty">Write a geulja below, then tap Read.</p>
-      <div id="sentence" lang="ko"></div>
+      <div id="sentence" lang="ko">
+        <button id="backspace" type="button" aria-label="Backspace" hidden>
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7z"/><path d="m12 9.5 5 5m0-5-5 5"/>
+          </svg>
+        </button>
+      </div>
       <p id="translation" aria-live="polite"></p>
       <div id="detail" hidden>
         <div id="spelling" lang="ko"></div>
@@ -38,8 +44,7 @@
       <div class="tools">
         <button id="undo" type="button">Undo</button>
         <button id="clear" type="button">Clear</button>
-        <button id="space" type="button">Space</button>
-        <button id="delete" type="button">Delete</button>
+        <button id="translate" type="button">Translate</button>
         <button id="read" type="button" class="primary">Read</button>
       </div>
       <canvas id="pad" aria-label="Writing area"></canvas>

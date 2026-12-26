@@ -142,42 +142,40 @@ function toImage() {
 
 // ---------- Sentence ----------
 
-// Each item is a geulja { candidates, choice }, one still being read { pending: true },
-// or a space { space: true }.
+// Each item is a geulja { candidates, choice }, or one still being read { pending: true }.
 let items = [];
-let selected = null;
+let translateRequest = null;
 
 const charOf = (item) => item.candidates[item.choice].char;
 
 function renderSentence() {
   $('sentence').replaceChildren(...items.map((item) => {
-    if (item.space) {
-      const gap = document.createElement('div');
-      gap.className = item === selected ? 'gap selected' : 'gap';
-      return gap;
-    }
     const tile = document.createElement('button');
     tile.type = 'button';
     tile.className = 'geulja';
-    tile.setAttribute('aria-pressed', item === selected);
     const char = document.createElement('b');
     const sound = document.createElement('span');
     char.textContent = item.pending ? '…' : charOf(item);
     sound.textContent = item.pending ? '' : romanize(charOf(item));
     tile.append(char, sound);
-    tile.addEventListener('click', () => select(item));
+    tile.addEventListener('click', () => remove(item));
     return tile;
-  }));
+  }), $('backspace'));
   $('empty').hidden = items.length > 0;
-  $('new').hidden = items.length === 0;
-  $('delete').disabled = items.length === 0;
+  $('new').hidden = $('backspace').hidden = items.length === 0;
+  renderTranslateButton();
   renderDetail();
 }
 
+function renderTranslateButton() {
+  $('translate').disabled = !items.length || items.some((item) => item.pending) || translateRequest !== null;
+}
+
+// Shows the letters, meaning and lookalikes of the last geulja that has been read.
 function renderDetail() {
-  const item = selected;
-  $('detail').hidden = !item?.candidates;
-  if (!item?.candidates) return;
+  const item = items.findLast((i) => i.candidates);
+  $('detail').hidden = !item;
+  if (!item) return;
   const { char, meanings, note, examples } = item.candidates[item.choice];
   $('spelling').textContent = `${char} = ${spell(char).join(' + ')}`;
   $('meaning').textContent = meanings.join(', ') || note || 'Not a word by itself.';
@@ -200,35 +198,22 @@ function renderDetail() {
   $('others').hidden = item.candidates.length < 2;
 }
 
-function select(item) {
-  selected = item;
-  renderSentence();
-  $('sentence').children[items.indexOf(item)]?.scrollIntoView({ block: 'nearest' });
-}
-
+// A translation of the old sentence no longer applies, so it goes away.
 function sentenceChanged() {
+  translateRequest?.abort();
+  translateRequest = null;
+  $('translation').textContent = '';
   renderSentence();
-  translateSoon();
 }
 
 function remove(item) {
-  const index = items.indexOf(item);
-  if (index < 0) return;
-  items.splice(index, 1);
-  if (selected === item) selected = items[index - 1] ?? items[index] ?? null;
+  items = items.filter((i) => i !== item);
   sentenceChanged();
 }
 
-$('delete').addEventListener('click', () => remove(selected));
-$('space').addEventListener('click', () => {
-  if (!items.length || items.at(-1).space) return;
-  const item = { space: true };
-  items.push(item);
-  select(item);
-});
+$('backspace').addEventListener('click', () => remove(items.at(-1)));
 $('new').addEventListener('click', () => {
   items = [];
-  selected = null;
   sentenceChanged();
 });
 
@@ -240,7 +225,8 @@ $('read').addEventListener('click', async () => {
   setStrokes([]);
   $('status').textContent = '';
   items.push(item);
-  select(item);
+  sentenceChanged();
+  $('backspace').scrollIntoView({ block: 'nearest' });
   try {
     const { candidates } = await post('/api/read', { image });
     if (!candidates.length) throw new ApiError("That didn't look like a geulja. Try writing it again.");
@@ -258,38 +244,23 @@ $('read').addEventListener('click', async () => {
 
 // ---------- Translation ----------
 
-let translateTimer;
-let translateRequest;
-let translatedText = '';
-
-// Waits for a short pause and for every geulja to be read, so quick writing costs fewer requests.
-function translateSoon() {
-  clearTimeout(translateTimer);
-  if (items.some((item) => item.pending)) return;
-  const text = items.map((item) => (item.space ? ' ' : charOf(item))).join('').trim();
-  if (text === translatedText) return;
-  translateRequest?.abort();
-  translatedText = '';
-  // A single geulja is covered by its own meanings.
-  if (text.length < 2) {
-    $('translation').textContent = '';
-    return;
+$('translate').addEventListener('click', async () => {
+  const request = translateRequest = new AbortController();
+  $('status').textContent = '';
+  $('translation').textContent = '…';
+  renderTranslateButton();
+  let result = '';
+  try {
+    const { translation } = await post('/api/translate', { text: items.map(charOf).join('') }, request.signal);
+    result = translation || 'No meaning found.';
+  } catch (error) {
+    if (request === translateRequest) $('status').textContent = error.message;
   }
-  translateTimer = setTimeout(async () => {
-    const request = translateRequest = new AbortController();
-    $('translation').textContent = '…';
-    try {
-      const { translation } = await post('/api/translate', { text }, request.signal);
-      if (request !== translateRequest || request.signal.aborted) return;
-      translatedText = text;
-      $('translation').textContent = translation || 'No meaning found yet.';
-    } catch (error) {
-      if (request !== translateRequest || request.signal.aborted) return;
-      $('translation').textContent = '';
-      $('status').textContent = error.message;
-    }
-  }, 700);
-}
+  if (request !== translateRequest) return;
+  translateRequest = null;
+  $('translation').textContent = result;
+  renderTranslateButton();
+});
 
 // ---------- Passcode ----------
 

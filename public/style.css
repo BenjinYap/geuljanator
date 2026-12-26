@@ -32,11 +32,9 @@ body {
   background: none;
   text-align: center;
 }
-.geulja[aria-pressed=true] { background: #d9e8e1; }
 .geulja b { display: block; font-size: 48px; font-weight: 400; line-height: 1.2; }
 .geulja span { display: block; min-height: 1.4em; font-size: 17px; line-height: 1.4; color: #12604a; }
-.gap { width: 28px; border-radius: 8px; }
-.gap.selected { background: #d9e8e1; }
+#backspace { display: grid; place-items: center; width: 60px; padding: 0; border: 0; background: none; color: #4b5a54; }
 
 #translation { margin-top: 14px; font-size: 26px; line-height: 1.35; }
 #translation:empty { display: none; }
