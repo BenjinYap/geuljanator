@@ -1,24 +1,26 @@
-// Local stand-in for Vercel: serves public/ and runs api/read.js.
+// Local stand-in for Vercel: serves public/ and runs the functions in api/.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { POST } from '../api/read.js';
+import { POST as read } from '../api/read.js';
+import { POST as translate } from '../api/translate.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const env = join(root, '.env.local');
 if (existsSync(env)) process.loadEnvFile(env);
 
+const API = { '/api/read': read, '/api/translate': translate };
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript' };
 const port = Number(process.env.PORT ?? 3000);
 
 createServer(async (req, res) => {
   const { pathname } = new URL(req.url, 'http://localhost');
-  if (pathname === '/api/read' && req.method === 'POST') {
+  if (API[pathname] && req.method === 'POST') {
     const chunks = [];
     for await (const chunk of req) chunks.push(chunk);
-    const response = await POST(new Request('http://localhost/api/read', {
+    const response = await API[pathname](new Request(`http://localhost${pathname}`, {
       method: 'POST', headers: req.headers, body: Buffer.concat(chunks),
     }));
     res.writeHead(response.status, { 'Content-Type': 'application/json' });

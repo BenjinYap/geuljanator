@@ -1,6 +1,9 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 
+/* The page itself never scrolls. Only #output does. */
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+
 body {
   margin: 0;
   background: #f3f5f4;
@@ -8,15 +11,58 @@ body {
   font: 18px/1.5 system-ui, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
 }
 
-main { max-width: 520px; margin: 0 auto; padding: 20px; }
+#app { position: fixed; inset: 0; display: flex; flex-direction: column; }
+
+#output {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 20px;
+}
+#empty, #translation { margin: 0; }
+#empty { color: #4b5a54; }
+
+#sentence { display: flex; flex-wrap: wrap; row-gap: 8px; }
+.geulja {
+  min-width: 60px;
+  min-height: 0;
+  padding: 2px 6px 4px;
+  border: 0;
+  background: none;
+  text-align: center;
+}
+.geulja[aria-pressed=true] { background: #d9e8e1; }
+.geulja b { display: block; font-size: 48px; font-weight: 400; line-height: 1.2; }
+.geulja span { display: block; min-height: 1.4em; font-size: 17px; line-height: 1.4; color: #12604a; }
+.gap { width: 28px; border-radius: 8px; }
+.gap.selected { background: #d9e8e1; }
+
+#translation { margin-top: 14px; font-size: 26px; line-height: 1.35; }
+#translation:empty { display: none; }
+
+#detail { margin-top: 18px; padding-top: 14px; border-top: 1px solid #ccd5d1; }
+#spelling { font-size: 28px; color: #12604a; }
+#examples { margin: 4px 0 0; padding: 0; list-style: none; color: #4b5a54; }
+#others { display: flex; align-items: center; gap: 12px; margin-top: 12px; color: #4b5a54; }
+#choices { display: flex; gap: 10px; }
+#choices button { min-width: 56px; min-height: 56px; padding: 0; font-size: 28px; color: #17211d; }
+#new { margin-top: 20px; }
+
+#writing { flex: none; border-top: 1px solid #b9c4bf; background: #e6ebe8; }
+#status { margin: 0; padding: 10px 12px 0; }
+#status:empty { display: none; }
+.tools { display: flex; gap: 8px; padding: 10px 12px; }
+.tools button { flex: 1; }
+.tools .primary { flex: 2; }
 
 #pad {
   display: block;
   width: 100%;
-  aspect-ratio: 1;
+  height: 42vh;
+  height: 42dvh;
   background: #fff;
-  border: 1px solid #b9c4bf;
-  border-radius: 8px;
+  border-top: 1px solid #b9c4bf;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -25,7 +71,7 @@ main { max-width: 520px; margin: 0 auto; padding: 20px; }
 
 button, input {
   min-height: 48px;
-  padding: 0 20px;
+  padding: 0 12px;
   border: 1px solid #b9c4bf;
   border-radius: 8px;
   background: #fff;
@@ -37,16 +83,4 @@ button:disabled { opacity: .45; cursor: default; }
 button.primary { background: #12604a; border-color: #12604a; color: #fff; }
 :focus-visible { outline: 3px solid #e0912f; outline-offset: 2px; }
 
-.tools { display: flex; gap: 10px; margin-top: 12px; }
-.tools .primary { flex: 1; }
-
-#gate { display: grid; gap: 10px; margin-top: 20vh; }
-#status { min-height: 1.5em; margin: 12px 0; text-align: center; }
-#result { text-align: center; }
-#char { font-size: 120px; line-height: 1.2; }
-#spelling { font-size: 34px; color: #12604a; }
-#meaning { margin-top: 8px; font-size: 22px; }
-#examples { margin: 10px 0 0; padding: 0; list-style: none; color: #4b5a54; }
-#others { margin-top: 24px; color: #4b5a54; }
-#choices { display: flex; justify-content: center; gap: 10px; margin-top: 6px; }
-#choices button { min-width: 60px; min-height: 60px; font-size: 30px; color: #17211d; }
+#gate { display: grid; gap: 10px; max-width: 520px; margin: 0 auto; padding: 20vh 20px 0; }

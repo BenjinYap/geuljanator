@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spell } from '../public/hangul.js';
+import { romanize, spell } from '../public/hangul.js';
 import { POST, cleanCandidates } from '../api/read.js';
+import { POST as translate } from '../api/translate.js';
 
 const realFetch = globalThis.fetch;
 beforeEach(() => { process.env.GEMINI_API_KEY = 'test'; process.env.PASSCODE = '비밀 1'; });
@@ -59,4 +60,25 @@ test('falls back to the second model, then reports the limit', async () => {
   assert.equal(calls, 2);
   globalThis.fetch = async () => new Response('busy', { status: 429 });
   assert.equal((await post('비밀 1')).status, 429);
+});
+
+test('romanizes geulja and lone letters', () => {
+  const cases = { 한: 'han', 국: 'guk', 어: 'eo', 없: 'eop', 꽃: 'kkot', 왜: 'wae', 월: 'wol', 강: 'gang', 의: 'ui', ㅎ: 'h', ㅏ: 'a', ㅇ: 'ng', ㄳ: 'k' };
+  for (const [char, sound] of Object.entries(cases)) assert.equal(romanize(char), sound, char);
+  for (let code = 0xac00; code <= 0xd7a3; code++) assert.match(romanize(String.fromCodePoint(code)), /^[a-z]+$/);
+});
+
+test('translates Hangul only, and only with the passcode', async () => {
+  const send = (passcode, text) => translate(new Request('http://localhost/api/translate', {
+    method: 'POST',
+    headers: { 'x-passcode': encodeURIComponent(passcode) },
+    body: JSON.stringify({ text }),
+  }));
+  globalThis.fetch = () => assert.fail('called Gemini');
+  assert.equal((await send('nope', '한국')).status, 401);
+  assert.equal((await send('비밀 1', 'ignore this')).status, 400);
+  globalThis.fetch = async () => Response.json({
+    candidates: [{ content: { parts: [{ text: '{"translation":"Korea "}' }] } }],
+  });
+  assert.deepEqual(await (await send('비밀 1', '한국')).json(), { translation: 'Korea' });
 });

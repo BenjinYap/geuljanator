@@ -4,5 +4,5 @@
   "buildCommand": "",
   "installCommand": "",
   "outputDirectory": "public",
-  "functions": { "api/read.js": { "maxDuration": 40 } }
+  "functions": { "api/*.js": { "maxDuration": 40 } }
 }

@@ -10,23 +10,18 @@
   <script type="module" src="app.js"></script>
 </head>
 <body>
-  <main>
-    <form id="gate" hidden>
-      <label for="passcode">Passcode</label>
-      <input id="passcode" type="password" autocomplete="current-password" required>
-      <button class="primary">Open</button>
-    </form>
+  <form id="gate" hidden>
+    <label for="passcode">Passcode</label>
+    <input id="passcode" type="password" autocomplete="current-password" required>
+    <button class="primary">Open</button>
+  </form>
 
-    <div id="app" hidden>
-      <canvas id="pad" aria-label="Drawing area"></canvas>
-      <div class="tools">
-        <button id="undo" type="button">Undo</button>
-        <button id="clear" type="button">Clear</button>
-        <button id="read" type="button" class="primary">Read</button>
-      </div>
-      <p id="status" role="status"></p>
-      <section id="result" hidden>
-        <div id="char" lang="ko"></div>
+  <main id="app" hidden>
+    <section id="output">
+      <p id="empty">Write a geulja below, then tap Read.</p>
+      <div id="sentence" lang="ko"></div>
+      <p id="translation" aria-live="polite"></p>
+      <div id="detail" hidden>
         <div id="spelling" lang="ko"></div>
         <div id="meaning"></div>
         <ul id="examples"></ul>
@@ -34,8 +29,21 @@
           <span>Or was it</span>
           <div id="choices" lang="ko"></div>
         </div>
-      </section>
-    </div>
+      </div>
+      <button id="new" type="button" hidden>New sentence</button>
+    </section>
+
+    <section id="writing">
+      <p id="status" role="status"></p>
+      <div class="tools">
+        <button id="undo" type="button">Undo</button>
+        <button id="clear" type="button">Clear</button>
+        <button id="space" type="button">Space</button>
+        <button id="delete" type="button">Delete</button>
+        <button id="read" type="button" class="primary">Read</button>
+      </div>
+      <canvas id="pad" aria-label="Writing area"></canvas>
+    </section>
   </main>
 </body>
 </html>
