@@ -8,13 +8,13 @@ const realFetch = globalThis.fetch;
 beforeEach(() => { process.env.GEMINI_API_KEY = 'test'; process.env.PASSCODE = '비밀 1'; });
 afterEach(() => { globalThis.fetch = realFetch; });
 
-const post = (passcode, image = 'AAAA') => POST(new Request('http://localhost/api/read', {
+const post = (passcode, images = ['AAAA']) => POST(new Request('http://localhost/api/read', {
   method: 'POST',
   headers: { 'x-passcode': encodeURIComponent(passcode) },
-  body: JSON.stringify({ image }),
+  body: JSON.stringify({ images }),
 }));
-const gemini = (candidates) => Response.json({
-  candidates: [{ content: { parts: [{ text: JSON.stringify({ candidates }) }] } }],
+const gemini = (...entries) => Response.json({
+  candidates: [{ content: { parts: [{ text: JSON.stringify({ geulja: entries.map((candidates) => ({ candidates })) }) }] } }],
 });
 const mul = { char: '물', meanings: ['water'], note: '', examples: [] };
 
@@ -50,7 +50,28 @@ test('returns candidates', async () => {
   globalThis.fetch = async () => gemini([mul]);
   const response = await post('비밀 1');
   assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), { candidates: [mul] });
+  assert.deepEqual(await response.json(), { geulja: [{ candidates: [mul] }] });
+});
+
+test('sends each geulja as its own labelled image and keeps the order', async () => {
+  let parts;
+  globalThis.fetch = async (url, options) => {
+    parts = JSON.parse(options.body).contents[0].parts;
+    return gemini([mul], [], [{ ...mul, char: '한' }]);
+  };
+  const { geulja } = await (await post('비밀 1', ['AAAA', 'BBBB', 'CCCC'])).json();
+  assert.deepEqual(geulja.map((g) => g.candidates[0]?.char), ['물', undefined, '한']);
+  assert.deepEqual(parts.slice(0, -1).map((p) => p.text ?? p.inline_data.data),
+    ['Geulja 1:', 'AAAA', 'Geulja 2:', 'BBBB', 'Geulja 3:', 'CCCC']);
+});
+
+test('refuses an answer with the wrong number of geulja, and bad image lists', async () => {
+  globalThis.fetch = async () => gemini([mul]);
+  assert.equal((await post('비밀 1', ['AAAA', 'BBBB'])).status, 502);
+  globalThis.fetch = () => assert.fail('called Gemini');
+  for (const images of [[], Array(5).fill('AAAA'), ['not base64!'], 'AAAA']) {
+    assert.equal((await post('비밀 1', images)).status, 400);
+  }
 });
 
 test('falls back to the second model, then reports the limit', async () => {

@@ -36,8 +36,9 @@ async function post(path, body, signal) {
 
 // ---------- Drawing ----------
 
-// Points are measured in pad heights from the pad's top centre, so strokes keep their shape
-// when the pad changes size.
+// The pad is a row of square boxes, one geulja in each. Points are measured in boxes, so x runs
+// from 0 to BOXES and y from 0 to 1, whatever size the pad is on screen.
+const BOXES = 4;
 let strokes = [];
 let current = null;
 let penSeen = false;
@@ -61,7 +62,16 @@ function drawStrokes(target, points, width) {
 function renderPad() {
   const { width, height } = pad;
   ctx.clearRect(0, 0, width, height);
-  drawStrokes(ctx, strokes.map((s) => s.map(([x, y]) => [width / 2 + x * height, y * height])), height * 0.022);
+  const box = width / BOXES;
+  ctx.strokeStyle = '#b9c4bf';
+  ctx.lineWidth = devicePixelRatio;
+  for (let i = 1; i < BOXES; i++) {
+    ctx.beginPath();
+    ctx.moveTo(i * box, 0);
+    ctx.lineTo(i * box, height);
+    ctx.stroke();
+  }
+  drawStrokes(ctx, strokes.map((s) => s.map(([x, y]) => [x * box, y * box])), box * 0.028);
   $('undo').disabled = $('clear').disabled = $('read').disabled = strokes.length === 0;
 }
 
@@ -69,10 +79,8 @@ function addPoints(event) {
   const box = pad.getBoundingClientRect();
   const events = event.getCoalescedEvents?.() ?? [];
   for (const e of events.length ? events : [event]) {
-    current.points.push([
-      (e.clientX - box.left - box.width / 2) / box.height,
-      (e.clientY - box.top) / box.height,
-    ]);
+    const size = box.width / BOXES;
+    current.points.push([(e.clientX - box.left) / size, (e.clientY - box.top) / size]);
   }
 }
 
@@ -118,12 +126,23 @@ function setStrokes(next) {
 $('undo').addEventListener('click', () => setStrokes(strokes.slice(0, -1)));
 $('clear').addEventListener('click', () => setStrokes([]));
 
-// Centres the drawing on a white square so size and position on the pad don't matter.
-function toImage() {
+// Groups the strokes by the box each one is mostly in, leaving out empty boxes.
+function strokesByBox() {
+  const boxes = Array.from({ length: BOXES }, () => []);
+  for (const stroke of strokes) {
+    const xs = stroke.map((p) => p[0]);
+    const middle = (Math.min(...xs) + Math.max(...xs)) / 2;
+    boxes[Math.min(BOXES - 1, Math.max(0, Math.floor(middle)))].push(stroke);
+  }
+  return boxes.filter((box) => box.length);
+}
+
+// Centres one geulja on a white square so its size and position in the box don't matter.
+function toImage(drawing) {
   const size = 448;
   const margin = 56;
-  const xs = strokes.flat().map((p) => p[0]);
-  const ys = strokes.flat().map((p) => p[1]);
+  const xs = drawing.flat().map((p) => p[0]);
+  const ys = drawing.flat().map((p) => p[1]);
   const [left, right] = [Math.min(...xs), Math.max(...xs)];
   const [top, bottom] = [Math.min(...ys), Math.max(...ys)];
   const scale = (size - margin * 2) / Math.max(right - left, bottom - top, 0.1);
@@ -136,13 +155,14 @@ function toImage() {
   const target = canvas.getContext('2d');
   target.fillStyle = '#fff';
   target.fillRect(0, 0, size, size);
-  drawStrokes(target, strokes.map((s) => s.map(place)), 12);
+  drawStrokes(target, drawing.map((s) => s.map(place)), 12);
   return canvas.toDataURL('image/png').split(',')[1];
 }
 
 // ---------- Sentence ----------
 
-// Each item is a geulja { candidates, choice }, or one still being read { pending: true }.
+// Each item is a geulja { batch, candidates, choice }, or one still being read { batch, pending: true }.
+// Geulja read together share a batch.
 let items = [];
 let translateRequest = null;
 
@@ -171,31 +191,41 @@ function renderTranslateButton() {
   $('translate').disabled = !items.length || items.some((item) => item.pending) || translateRequest !== null;
 }
 
-// Shows the letters, meaning and lookalikes of the last geulja that has been read.
+// Shows the letters, meaning and lookalikes of each geulja in the latest read.
 function renderDetail() {
-  const item = items.findLast((i) => i.candidates);
-  $('detail').hidden = !item;
-  if (!item) return;
+  const read = items.filter((item) => item.candidates);
+  const latest = read.filter((item) => item.batch === read.at(-1).batch);
+  $('detail').hidden = !latest.length;
+  $('detail').replaceChildren(...latest.map(detailOf));
+}
+
+function element(tag, className, ...content) {
+  const node = document.createElement(tag);
+  node.className = className;
+  node.append(...content);
+  return node;
+}
+
+function detailOf(item) {
   const { char, meanings, note, examples } = item.candidates[item.choice];
-  $('spelling').textContent = `${char} = ${spell(char).join(' + ')}`;
-  $('meaning').textContent = meanings.join(', ') || note || 'Not a word by itself.';
-  $('examples').replaceChildren(...examples.map(({ word, meaning }) => {
-    const line = document.createElement('li');
-    line.textContent = `${word}: ${meaning}`;
-    return line;
-  }));
-  $('choices').replaceChildren(...item.candidates.flatMap((other, i) => {
+  const detail = element('div', '',
+    element('div', 'spelling', `${char} = ${spell(char).join(' + ')}`),
+    element('div', '', meanings.join(', ') || note || 'Not a word by itself.'),
+    ...examples.map(({ word, meaning }) => element('div', 'examples', `${word}: ${meaning}`)));
+  const choices = item.candidates.flatMap((other, i) => {
     if (i === item.choice) return [];
-    const button = document.createElement('button');
+    const button = element('button', '', other.char);
     button.type = 'button';
-    button.textContent = other.char;
     button.addEventListener('click', () => {
       item.choice = i;
       sentenceChanged();
     });
     return [button];
-  }));
-  $('others').hidden = item.candidates.length < 2;
+  });
+  if (choices.length) {
+    detail.append(element('div', 'others', 'Or was it', element('div', 'choices', ...choices)));
+  }
+  return detail;
 }
 
 // A translation of the old sentence no longer applies, so it goes away.
@@ -217,28 +247,42 @@ $('new').addEventListener('click', () => {
   sentenceChanged();
 });
 
-// The pad empties straight away so the next geulja can be written while this one is read.
+// The pad empties straight away so the next geulja can be written while these are read.
 $('read').addEventListener('click', async () => {
-  const item = { pending: true };
-  const drawing = strokes;
-  const image = toImage();
+  const drawings = strokesByBox();
+  const images = drawings.map(toImage);
+  const batch = {};
+  const added = drawings.map(() => ({ batch, pending: true }));
   setStrokes([]);
   $('status').textContent = '';
-  items.push(item);
+  items.push(...added);
   sentenceChanged();
   $('backspace').scrollIntoView({ block: 'nearest' });
+
+  let geulja = [];
+  let message = "Some of that didn't look like a geulja. Try writing it again.";
   try {
-    const { candidates } = await post('/api/read', { image });
-    if (!candidates.length) throw new ApiError("That didn't look like a geulja. Try writing it again.");
-    if (!items.includes(item)) return;
-    delete item.pending;
-    Object.assign(item, { candidates, choice: 0 });
-    sentenceChanged();
+    ({ geulja } = await post('/api/read', { images }));
   } catch (error) {
+    message = error instanceof ApiError ? error.message : 'Something went wrong. Try again.';
+  }
+  // Geulja deleted while they were being read stay deleted.
+  const unread = [];
+  added.forEach((item, i) => {
     if (!items.includes(item)) return;
-    remove(item);
-    if (!strokes.length) setStrokes(drawing);
-    $('status').textContent = error instanceof ApiError ? error.message : 'Something went wrong. Try again.';
+    const candidates = geulja[i]?.candidates ?? [];
+    if (candidates.length) {
+      delete item.pending;
+      Object.assign(item, { candidates, choice: 0 });
+    } else {
+      items = items.filter((other) => other !== item);
+      unread.push(...drawings[i]);
+    }
+  });
+  sentenceChanged();
+  if (unread.length) {
+    if (!strokes.length) setStrokes(unread);
+    $('status').textContent = message;
   }
 });
 
