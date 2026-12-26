@@ -1,7 +1,11 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 
-// The second model has its own free quota, so it covers for the first when that is busy or used up.
-const MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+// Fastest first. The second model has its own free quota, so it covers for the first when that is
+// busy or used up. Each uses the lowest thinking level it supports, to keep the wait short.
+const MODELS = [
+  { name: 'gemini-3.5-flash-lite', thinkingLevel: 'minimal' },
+  { name: 'gemini-3.8-flash', thinkingLevel: 'low' },
+];
 const MAX_IMAGE_CHARS = 1_000_000;
 
 const PROMPT = `The image shows ONE handwritten Korean character: a Hangul syllable block, or a single Hangul letter. A beginner drew it with a stylus and wants to check what they actually wrote.
@@ -66,9 +70,9 @@ export function cleanCandidates(data) {
   return result.slice(0, 4);
 }
 
-async function askGemini(model, image) {
+async function askGemini({ name, thinkingLevel }, image) {
   const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+    `https://generativelanguage.googleapis.com/v1beta/models/${name}:generateContent`,
     {
       method: 'POST',
       headers: {
@@ -80,7 +84,7 @@ async function askGemini(model, image) {
           parts: [{ inline_data: { mime_type: 'image/png', data: image } }, { text: PROMPT }],
         }],
         generationConfig: {
-          thinkingConfig: { thinkingLevel: 'low' },
+          thinkingConfig: { thinkingLevel },
           responseFormat: { text: { mimeType: 'APPLICATION_JSON', schema: SCHEMA } },
         },
       }),
@@ -88,7 +92,7 @@ async function askGemini(model, image) {
     },
   );
   if (!response.ok) {
-    const error = new Error(`${model}: ${response.status} ${(await response.text()).slice(0, 500)}`);
+    const error = new Error(`${response.status} ${(await response.text()).slice(0, 500)}`);
     error.status = response.status;
     throw error;
   }
@@ -115,10 +119,13 @@ export async function POST(request) {
 
   let lastError;
   for (const model of MODELS) {
+    const started = Date.now();
     try {
-      return Response.json({ candidates: await askGemini(model, image) });
+      const candidates = await askGemini(model, image);
+      console.log(`${model.name} answered in ${Date.now() - started} ms`);
+      return Response.json({ candidates });
     } catch (error) {
-      console.error(error.message);
+      console.error(`${model.name} failed after ${Date.now() - started} ms: ${error.message}`);
       lastError = error;
     }
   }
