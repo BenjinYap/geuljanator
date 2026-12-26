@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Geuljanator</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='28'>글</text></svg>">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main>
+    <form id="gate" hidden>
+      <label for="passcode">Passcode</label>
+      <input id="passcode" type="password" autocomplete="current-password" required>
+      <button class="primary">Open</button>
+    </form>
+
+    <div id="app" hidden>
+      <canvas id="pad" aria-label="Drawing area"></canvas>
+      <div class="tools">
+        <button id="undo" type="button">Undo</button>
+        <button id="clear" type="button">Clear</button>
+        <button id="read" type="button" class="primary">Read</button>
+      </div>
+      <p id="status" role="status"></p>
+      <section id="result" hidden>
+        <div id="char" lang="ko"></div>
+        <div id="spelling" lang="ko"></div>
+        <div id="meaning"></div>
+        <ul id="examples"></ul>
+        <div id="others">
+          <span>Or was it</span>
+          <div id="choices" lang="ko"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
