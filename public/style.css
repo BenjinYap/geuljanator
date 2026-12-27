@@ -42,7 +42,7 @@ body {
   border: solid var(--line);
   border-width: 0 1px;
 }
-#translation, #detail { width: 0; min-width: 100%; }
+#translation { width: 0; min-width: 100%; }
 #empty, #translation { margin: 0; }
 #empty { color: var(--muted); }
 
@@ -75,19 +75,6 @@ body {
 #translation { margin-top: 14px; font-size: 26px; line-height: 1.35; }
 #translation:empty { display: none; }
 
-#detail {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-  margin-top: 18px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
-}
-.spelling { font-size: 24px; color: var(--accent); }
-.others { color: var(--muted); }
-.others { margin-top: 10px; }
-.choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
-.choices button { width: 50px; min-height: 50px; padding: 0; font-size: 26px; color: var(--text); }
 #new { margin-top: 20px; }
 
 #writing { flex: none; border-top: 1px solid var(--line); background: var(--bar); }

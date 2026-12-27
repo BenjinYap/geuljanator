@@ -1,4 +1,4 @@
-import { romanize, spell } from './hangul.js';
+import { romanize } from './hangul.js';
 
 const $ = (id) => document.getElementById(id);
 const pad = $('pad');
@@ -164,37 +164,9 @@ function toImage(drawing) {
 
 // ---------- Sentence ----------
 
-// Each item is a geulja { batch, candidates, choice }, or one still being read { batch, pending: true }.
-// Geulja read together share a batch.
+// Each item is a geulja { char }, or one still being read { pending: true }.
 let items = [];
 let translateRequest = null;
-
-const charOf = (item) => item.candidates[item.choice];
-
-function renderSentence() {
-  $('sentence').replaceChildren(...items.map((item) => {
-    const square = element('button', 'square', item.pending ? '…' : charOf(item));
-    square.type = 'button';
-    square.addEventListener('click', () => remove(item));
-    return element('div', 'geulja', square, element('span', '', item.pending ? '' : romanize(charOf(item))));
-  }), $('backspace'));
-  $('empty').hidden = items.length > 0;
-  $('new').hidden = $('backspace').hidden = items.length === 0;
-  renderTranslateButton();
-  renderDetail();
-}
-
-function renderTranslateButton() {
-  $('translate').disabled = !items.length || items.some((item) => item.pending) || translateRequest !== null;
-}
-
-// Shows the letters and lookalikes of each geulja in the latest read.
-function renderDetail() {
-  const read = items.filter((item) => item.candidates);
-  const latest = read.filter((item) => item.batch === read.at(-1).batch);
-  $('detail').hidden = !latest.length;
-  $('detail').replaceChildren(...latest.map(detailOf));
-}
 
 function element(tag, className, ...content) {
   const node = document.createElement(tag);
@@ -203,23 +175,20 @@ function element(tag, className, ...content) {
   return node;
 }
 
-function detailOf(item) {
-  const detail = element('div', '',
-    element('div', 'spelling', `${charOf(item)} = ${spell(charOf(item)).join(' + ')}`));
-  const choices = item.candidates.flatMap((other, i) => {
-    if (i === item.choice) return [];
-    const button = element('button', '', other);
-    button.type = 'button';
-    button.addEventListener('click', () => {
-      item.choice = i;
-      sentenceChanged();
-    });
-    return [button];
-  });
-  if (choices.length) {
-    detail.append(element('div', 'others', 'Or was it', element('div', 'choices', ...choices)));
-  }
-  return detail;
+function renderSentence() {
+  $('sentence').replaceChildren(...items.map((item) => {
+    const square = element('button', 'square', item.pending ? '…' : item.char);
+    square.type = 'button';
+    square.addEventListener('click', () => remove(item));
+    return element('div', 'geulja', square, element('span', '', item.pending ? '' : romanize(item.char)));
+  }), $('backspace'));
+  $('empty').hidden = items.length > 0;
+  $('new').hidden = $('backspace').hidden = items.length === 0;
+  renderTranslateButton();
+}
+
+function renderTranslateButton() {
+  $('translate').disabled = !items.length || items.some((item) => item.pending) || translateRequest !== null;
 }
 
 // A translation of the old sentence no longer applies, so it goes away.
@@ -245,8 +214,7 @@ $('new').addEventListener('click', () => {
 $('read').addEventListener('click', async () => {
   const drawings = strokesByBox();
   const images = drawings.map(toImage);
-  const batch = {};
-  const added = drawings.map(() => ({ batch, pending: true }));
+  const added = drawings.map(() => ({ pending: true }));
   setStrokes([]);
   $('status').textContent = '';
   items.push(...added);
@@ -264,10 +232,9 @@ $('read').addEventListener('click', async () => {
   const unread = [];
   added.forEach((item, i) => {
     if (!items.includes(item)) return;
-    const candidates = geulja[i]?.candidates ?? [];
-    if (candidates.length) {
+    if (geulja[i]) {
       delete item.pending;
-      Object.assign(item, { candidates, choice: 0 });
+      item.char = geulja[i];
     } else {
       items = items.filter((other) => other !== item);
       unread.push(...drawings[i]);
@@ -289,7 +256,7 @@ $('translate').addEventListener('click', async () => {
   renderTranslateButton();
   let result = '';
   try {
-    const { translation } = await post('/api/translate', { text: items.map(charOf).join('') }, request.signal);
+    const { translation } = await post('/api/translate', { text: items.map((item) => item.char).join('') }, request.signal);
     result = translation || 'No meaning found.';
   } catch (error) {
     if (request === translateRequest) $('status').textContent = error.message;

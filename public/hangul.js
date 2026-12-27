@@ -13,13 +13,6 @@ function split(char) {
   return [Math.floor(index / 588), Math.floor((index % 588) / 28), index % 28];
 }
 
-// Splits a Hangul block into its letters: 한 -> [ㅎ, ㅏ, ㄴ]. A lone letter is returned as is.
-export function spell(char) {
-  const parts = split(char);
-  if (!parts) return [char];
-  return [INITIALS[parts[0]], VOWELS[parts[1]], FINALS[parts[2]]].filter(Boolean);
-}
-
 // Romanizes one geulja on its own: 한 -> han. Sound changes between neighbours are not applied.
 export function romanize(char) {
   const parts = split(char);

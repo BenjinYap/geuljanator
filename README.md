@@ -1,9 +1,9 @@
 # geuljanator
 
-Write up to four geulja at a time, one per box, and build up a sentence. Each geulja is typed, romanized and spelled out letter by letter, and the sentence is translated to English.
+Write up to four geulja at a time, one per box, and build up a sentence. Each geulja is typed and romanized, and the sentence is translated to English on request.
 
-- `public/`: the page. The letter breakdown and romanization are calculated here, with no API.
-- `api/read.js`: sends each geulja to Gemini as its own image, in one call, and returns the likely characters.
+- `public/`: the page. The romanization is calculated here, with no API.
+- `api/read.js`: sends each geulja to Gemini as its own image, in one call, and returns the characters.
 - `api/translate.js`: translates the sentence with Gemini.
 - `lib/gemini.js`: the passcode check and the Gemini call both functions share.
 

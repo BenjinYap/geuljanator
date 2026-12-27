@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { romanize, spell } from '../public/hangul.js';
-import { POST, cleanCandidates } from '../api/read.js';
+import { romanize } from '../public/hangul.js';
+import { POST, cleanChar } from '../api/read.js';
 import { POST as translate } from '../api/translate.js';
 
 const realFetch = globalThis.fetch;
@@ -14,29 +14,13 @@ const post = (passcode, images = ['AAAA']) => POST(new Request('http://localhost
   body: JSON.stringify({ images }),
 }));
 const gemini = (...entries) => Response.json({
-  candidates: [{ content: { parts: [{ text: JSON.stringify({ geulja: entries.map((candidates) => ({ candidates })) }) }] } }],
+  candidates: [{ content: { parts: [{ text: JSON.stringify({ geulja: entries }) }] } }],
 });
 const mul = '물';
 
-test('spells blocks and letters', () => {
-  assert.deepEqual(spell('한'), ['ㅎ', 'ㅏ', 'ㄴ']);
-  assert.deepEqual(spell('가'), ['ㄱ', 'ㅏ']);
-  assert.deepEqual(spell('값'), ['ㄱ', 'ㅏ', 'ㅄ']);
-  assert.deepEqual(spell('힣'), ['ㅎ', 'ㅣ', 'ㅎ']);
-  assert.deepEqual(spell('ㅎ'), ['ㅎ']);
-});
-
-test('every syllable matches Unicode decomposition', () => {
-  for (let code = 0xac00; code <= 0xd7a3; code++) {
-    const char = String.fromCodePoint(code);
-    const jamo = spell(char).length;
-    assert.equal(jamo, char.normalize('NFD').length, char);
-  }
-});
-
-test('drops duplicates and anything that is not one geulja', () => {
-  const chars = cleanCandidates(['물', '물', '한글', 'A', '\u1112\u1161\u11ab']);
-  assert.deepEqual(chars, ['물', '한']);
+test('drops anything that is not one geulja', () => {
+  const answers = ['물', ' 한 ', 'ㅎ', '\u1112\u1161\u11ab', '한글', 'A', '', null];
+  assert.deepEqual(answers.map(cleanChar), ['물', '한', 'ㅎ', '한', '', '', '', '']);
 });
 
 test('rejects a wrong passcode without calling Gemini', async () => {
@@ -46,27 +30,27 @@ test('rejects a wrong passcode without calling Gemini', async () => {
   assert.equal((await post('')).status, 500);
 });
 
-test('returns candidates', async () => {
-  globalThis.fetch = async () => gemini([mul]);
+test('returns the geulja', async () => {
+  globalThis.fetch = async () => gemini(mul);
   const response = await post('비밀 1');
   assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), { geulja: [{ candidates: [mul] }] });
+  assert.deepEqual(await response.json(), { geulja: [mul] });
 });
 
 test('sends each geulja as its own labelled image and keeps the order', async () => {
   let parts;
   globalThis.fetch = async (url, options) => {
     parts = JSON.parse(options.body).contents[0].parts;
-    return gemini([mul], [], ['한']);
+    return gemini(mul, '', '한');
   };
   const { geulja } = await (await post('비밀 1', ['AAAA', 'BBBB', 'CCCC'])).json();
-  assert.deepEqual(geulja.map((g) => g.candidates[0]), ['물', undefined, '한']);
+  assert.deepEqual(geulja, ['물', '', '한']);
   assert.deepEqual(parts.slice(0, -1).map((p) => p.text ?? p.inline_data.data),
     ['Geulja 1:', 'AAAA', 'Geulja 2:', 'BBBB', 'Geulja 3:', 'CCCC']);
 });
 
 test('refuses an answer with the wrong number of geulja, and bad image lists', async () => {
-  globalThis.fetch = async () => gemini([mul]);
+  globalThis.fetch = async () => gemini(mul);
   assert.equal((await post('비밀 1', ['AAAA', 'BBBB'])).status, 502);
   globalThis.fetch = () => assert.fail('called Gemini');
   for (const images of [[], Array(5).fill('AAAA'), ['not base64!'], 'AAAA']) {
@@ -76,7 +60,7 @@ test('refuses an answer with the wrong number of geulja, and bad image lists', a
 
 test('falls back to the second model, then reports the limit', async () => {
   let calls = 0;
-  globalThis.fetch = async () => (++calls === 1 ? new Response('busy', { status: 429 }) : gemini([mul]));
+  globalThis.fetch = async () => (++calls === 1 ? new Response('busy', { status: 429 }) : gemini(mul));
   assert.equal((await post('비밀 1')).status, 200);
   assert.equal(calls, 2);
   globalThis.fetch = async () => new Response('busy', { status: 429 });

@@ -9,24 +9,18 @@ Judge each image entirely on its own. Do not use the other images as context, an
 
 Read the strokes literally. Do not swap in a more common character: if the strokes show a rare or meaningless syllable, report that syllable.
 
-Return "geulja" with exactly ${count} entries, one per image, in the same order. Each entry has "candidates", a list of single characters, most likely first: your best reading, then up to 3 other characters the strokes could plausibly be. If that image is not Hangul, return an empty list for it.`;
-
-const ENTRY = {
-  type: 'object',
-  properties: { candidates: { type: 'array', maxItems: 4, items: { type: 'string' } } },
-  required: ['candidates'],
-};
+Return "geulja" with exactly ${count} entries, one per image, in the same order. Each entry is the single character you read, or an empty string if that image is not Hangul.`;
 
 const schema = (count) => ({
   type: 'object',
-  properties: { geulja: { type: 'array', minItems: count, maxItems: count, items: ENTRY } },
+  properties: { geulja: { type: 'array', minItems: count, maxItems: count, items: { type: 'string' } } },
   required: ['geulja'],
 });
 
-// Keeps up to 4 different candidates that really are a single geulja.
-export function cleanCandidates(candidates) {
-  const chars = (candidates ?? []).map((char) => String(char).trim().normalize('NFC'));
-  return [...new Set(chars)].filter((char) => /^[가-힣ㄱ-ㅣ]$/u.test(char)).slice(0, 4);
+// Returns the geulja, or an empty string if the answer isn't exactly one.
+export function cleanChar(answer) {
+  const char = String(answer ?? '').trim().normalize('NFC');
+  return /^[가-힣ㄱ-ㅣ]$/u.test(char) ? char : '';
 }
 
 export async function POST(request) {
@@ -46,6 +40,6 @@ export async function POST(request) {
   return respond([...parts, { text: prompt(images.length) }], schema(images.length), (data) => {
     // With a different count there is no telling which answer belongs to which drawing.
     if (data.geulja?.length !== images.length) throw new Error('wrong number of geulja');
-    return { geulja: data.geulja.map((entry) => ({ candidates: cleanCandidates(entry.candidates) })) };
+    return { geulja: data.geulja.map(cleanChar) };
   });
 }
