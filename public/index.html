@@ -7,6 +7,8 @@
   <meta name="robots" content="noindex">
   <title>Geuljanator</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='28' fill='%23ff9233'>글</text></svg>">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo&family=Nanum+Pen+Script&display=swap">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="app.js"></script>
 </head>
@@ -29,7 +31,10 @@
           </button>
         </div>
         <p id="translation" aria-live="polite"></p>
-        <button id="new" type="button" hidden>New sentence</button>
+        <div id="actions" hidden>
+          <button id="new" type="button">New sentence</button>
+          <button id="font" type="button"></button>
+        </div>
       </div>
     </section>
 

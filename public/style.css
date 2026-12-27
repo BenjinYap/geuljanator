@@ -63,6 +63,9 @@ body {
   transition: background-color .12s, color .12s;
   -webkit-tap-highlight-color: transparent;
 }
+[data-font=Myeongjo] .square { font-family: "Nanum Myeongjo", serif; }
+/* This font draws its characters much smaller than the others. */
+[data-font=Handwriting] .square { font-family: "Nanum Pen Script", cursive; font-size: 64px; }
 #backspace { margin: 0; color: var(--muted); }
 
 /* Red, because tapping any of these deletes. Hover is only for pointers that can hover, so it
@@ -75,7 +78,7 @@ body {
 #translation { margin-top: 14px; font-size: 26px; line-height: 1.35; }
 #translation:empty { display: none; }
 
-#new { margin-top: 20px; }
+#actions { display: flex; gap: 8px; margin-top: 20px; }
 
 #writing { flex: none; border-top: 1px solid var(--line); background: var(--bar); }
 #status { margin: 0; padding: 10px 12px 0; }
