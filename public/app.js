@@ -4,7 +4,6 @@ const $ = (id) => document.getElementById(id);
 const pad = $('pad');
 const ctx = pad.getContext('2d');
 const PASSCODE_KEY = 'geuljanator-passcode';
-const FONT_KEY = 'geuljanator-font';
 
 // ---------- API ----------
 
@@ -176,15 +175,20 @@ function element(tag, className, ...content) {
   return node;
 }
 
+// Every geulja is a column: a delete button, the character in each font, then its romanization.
+const FONTS = ['gothic', 'myeongjo', 'handwriting'];
+
 function renderSentence() {
   $('sentence').replaceChildren(...items.map((item) => {
-    const square = element('button', 'square', item.pending ? '…' : item.char);
-    square.type = 'button';
-    square.addEventListener('click', () => remove(item));
-    return element('div', 'geulja', square, element('span', '', item.pending ? '' : romanize(item.char)));
+    const x = element('button', 'delete', '×');
+    x.type = 'button';
+    x.ariaLabel = item.pending ? 'Delete' : `Delete ${item.char}`;
+    x.addEventListener('click', () => remove(item));
+    const rows = FONTS.map((font) => element('div', `char ${font}`, item.pending ? '…' : item.char));
+    return element('div', 'geulja', x, ...rows, element('div', 'sound', item.pending ? '' : romanize(item.char)));
   }), $('backspace'));
   $('empty').hidden = items.length > 0;
-  $('actions').hidden = $('backspace').hidden = items.length === 0;
+  $('new').hidden = $('backspace').hidden = items.length === 0;
   renderTranslateButton();
 }
 
@@ -248,21 +252,6 @@ $('read').addEventListener('click', async () => {
   }
 });
 
-// ---------- Font ----------
-
-const FONTS = ['Gothic', 'Myeongjo', 'Handwriting'];
-
-function setFont(font) {
-  $('sentence').dataset.font = font;
-  $('font').textContent = `Font: ${font}`;
-}
-
-$('font').addEventListener('click', () => {
-  const next = FONTS[(FONTS.indexOf($('sentence').dataset.font) + 1) % FONTS.length];
-  localStorage.setItem(FONT_KEY, next);
-  setFont(next);
-});
-
 // ---------- Translation ----------
 
 $('translate').addEventListener('click', async () => {
@@ -312,7 +301,5 @@ new ResizeObserver(() => {
   renderPad();
 }).observe(pad);
 
-const savedFont = localStorage.getItem(FONT_KEY);
-setFont(FONTS.includes(savedFont) ? savedFont : FONTS[0]);
 renderSentence();
 localStorage.getItem(PASSCODE_KEY) ? showApp() : showGate();

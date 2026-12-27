@@ -48,37 +48,37 @@ body {
 
 #sentence { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 6px; }
 .geulja { min-width: 64px; text-align: center; }
-.geulja span { display: block; min-height: 1.4em; font-size: 17px; line-height: 1.4; color: var(--accent); }
-.square {
+.char { height: 64px; font-size: 48px; line-height: 64px; }
+.myeongjo { font-family: "Nanum Myeongjo", serif; }
+/* This font draws its characters much smaller than the others. */
+.handwriting { font-family: "Nanum Pen Script", cursive; font-size: 64px; }
+.sound { min-height: 1.4em; font-size: 17px; line-height: 1.4; color: var(--accent); }
+
+.delete, #backspace {
   display: grid;
   place-items: center;
   width: 64px;
-  height: 64px;
-  margin: 0 auto;
   padding: 0;
   border: 0;
   background: none;
-  font-size: 48px;
-  line-height: 1;
+  color: var(--muted);
   transition: background-color .12s, color .12s;
   -webkit-tap-highlight-color: transparent;
 }
-[data-font=Myeongjo] .square { font-family: "Nanum Myeongjo", serif; }
-/* This font draws its characters much smaller than the others. */
-[data-font=Handwriting] .square { font-family: "Nanum Pen Script", cursive; font-size: 64px; }
-#backspace { margin: 0; color: var(--muted); }
+.delete { min-height: 36px; height: 36px; margin: 0 auto; font-size: 22px; line-height: 1; }
+/* Level with the first row of characters, below the row of delete buttons. */
+#backspace { height: 64px; margin-top: 36px; }
 
-/* Red, because tapping any of these deletes. Hover is only for pointers that can hover, so it
-   doesn't stick after a tap. */
+/* Hover is only for pointers that can hover, so it doesn't stick after a tap. */
 @media (hover: hover) {
-  .square:hover, #backspace:hover { background: #4a211b; color: #ff9d8f; }
+  .delete:hover, #backspace:hover { background: #4a211b; color: #ff9d8f; }
 }
-.square:active, #backspace:active { background: #6b2a21; color: #ff9d8f; }
+.delete:active, #backspace:active { background: #6b2a21; color: #ff9d8f; }
 
 #translation { margin-top: 14px; font-size: 26px; line-height: 1.35; }
 #translation:empty { display: none; }
 
-#actions { display: flex; gap: 8px; margin-top: 20px; }
+#new { margin-top: 20px; }
 
 #writing { flex: none; border-top: 1px solid var(--line); background: var(--bar); }
 #status { margin: 0; padding: 10px 12px 0; }
