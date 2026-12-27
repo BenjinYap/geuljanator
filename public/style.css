@@ -32,32 +32,37 @@ body {
   overscroll-behavior: contain;
   padding: 20px;
 }
+/* Centred and 800px wide, growing outwards only when the sentence needs more room. */
+#content { width: fit-content; min-width: min(800px, 100%); max-width: 100%; margin: 0 auto; }
+#translation, #detail { width: 0; min-width: 100%; }
 #empty, #translation { margin: 0; }
 #empty { color: var(--muted); }
 
-#sentence { display: flex; flex-wrap: wrap; row-gap: 8px; }
-.geulja {
-  min-width: 60px;
-  min-height: 0;
-  padding: 2px 6px 4px;
+#sentence { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 6px; }
+.geulja { min-width: 64px; text-align: center; }
+.geulja span { display: block; min-height: 1.4em; font-size: 17px; line-height: 1.4; color: var(--accent); }
+.square {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto;
+  padding: 0;
   border: 0;
   background: none;
-  text-align: center;
+  font-size: 48px;
+  line-height: 1;
+  transition: background-color .12s, color .12s;
+  -webkit-tap-highlight-color: transparent;
 }
-.geulja b { display: block; font-size: 48px; font-weight: 400; line-height: 1.2; }
-.geulja span { display: block; min-height: 1.4em; font-size: 17px; line-height: 1.4; color: var(--accent); }
-#backspace { display: grid; place-items: center; width: 60px; padding: 0; border: 0; background: none; color: var(--muted); }
+#backspace { margin: 0; color: var(--muted); }
 
 /* Red, because tapping any of these deletes. Hover is only for pointers that can hover, so it
    doesn't stick after a tap. */
-.geulja, #backspace { transition: background-color .12s, color .12s; -webkit-tap-highlight-color: transparent; }
-.geulja span { transition: color .12s; }
 @media (hover: hover) {
-  .geulja:hover, #backspace:hover { background: #4a211b; color: #ff9d8f; }
-  .geulja:hover span { color: #ff9d8f; }
+  .square:hover, #backspace:hover { background: #4a211b; color: #ff9d8f; }
 }
-.geulja:active, #backspace:active { background: #6b2a21; color: #ff9d8f; }
-.geulja:active span { color: #ff9d8f; }
+.square:active, #backspace:active { background: #6b2a21; color: #ff9d8f; }
 
 #translation { margin-top: 14px; font-size: 26px; line-height: 1.35; }
 #translation:empty { display: none; }

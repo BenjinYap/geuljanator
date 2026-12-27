@@ -171,16 +171,10 @@ const charOf = (item) => item.candidates[item.choice].char;
 
 function renderSentence() {
   $('sentence').replaceChildren(...items.map((item) => {
-    const tile = document.createElement('button');
-    tile.type = 'button';
-    tile.className = 'geulja';
-    const char = document.createElement('b');
-    const sound = document.createElement('span');
-    char.textContent = item.pending ? '…' : charOf(item);
-    sound.textContent = item.pending ? '' : romanize(charOf(item));
-    tile.append(char, sound);
-    tile.addEventListener('click', () => remove(item));
-    return tile;
+    const square = element('button', 'square', item.pending ? '…' : charOf(item));
+    square.type = 'button';
+    square.addEventListener('click', () => remove(item));
+    return element('div', 'geulja', square, element('span', '', item.pending ? '' : romanize(charOf(item))));
   }), $('backspace'));
   $('empty').hidden = items.length > 0;
   $('new').hidden = $('backspace').hidden = items.length === 0;
