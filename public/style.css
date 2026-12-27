@@ -1,3 +1,15 @@
+:root {
+  color-scheme: dark;
+  --bg: #171412;
+  --bar: #221d19;
+  --pad: #1d1916;
+  --button: #2e2722;
+  --line: #4a3f37;
+  --text: #f6eee7;
+  --muted: #b9aa9d;
+  --accent: #ff9233;
+}
+
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 
@@ -6,8 +18,8 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 
 body {
   margin: 0;
-  background: #f3f5f4;
-  color: #17211d;
+  background: var(--bg);
+  color: var(--text);
   font: 18px/1.5 system-ui, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
 }
 
@@ -21,7 +33,7 @@ body {
   padding: 20px;
 }
 #empty, #translation { margin: 0; }
-#empty { color: #4b5a54; }
+#empty { color: var(--muted); }
 
 #sentence { display: flex; flex-wrap: wrap; row-gap: 8px; }
 .geulja {
@@ -33,19 +45,19 @@ body {
   text-align: center;
 }
 .geulja b { display: block; font-size: 48px; font-weight: 400; line-height: 1.2; }
-.geulja span { display: block; min-height: 1.4em; font-size: 17px; line-height: 1.4; color: #12604a; }
-#backspace { display: grid; place-items: center; width: 60px; padding: 0; border: 0; background: none; color: #4b5a54; }
+.geulja span { display: block; min-height: 1.4em; font-size: 17px; line-height: 1.4; color: var(--accent); }
+#backspace { display: grid; place-items: center; width: 60px; padding: 0; border: 0; background: none; color: var(--muted); }
 
 /* Red, because tapping any of these deletes. Hover is only for pointers that can hover, so it
    doesn't stick after a tap. */
 .geulja, #backspace { transition: background-color .12s, color .12s; -webkit-tap-highlight-color: transparent; }
 .geulja span { transition: color .12s; }
 @media (hover: hover) {
-  .geulja:hover, #backspace:hover { background: #f8e3df; color: #9b2c1f; }
-  .geulja:hover span { color: #9b2c1f; }
+  .geulja:hover, #backspace:hover { background: #4a211b; color: #ff9d8f; }
+  .geulja:hover span { color: #ff9d8f; }
 }
-.geulja:active, #backspace:active { background: #efc4bc; color: #9b2c1f; }
-.geulja:active span { color: #9b2c1f; }
+.geulja:active, #backspace:active { background: #6b2a21; color: #ff9d8f; }
+.geulja:active span { color: #ff9d8f; }
 
 #translation { margin-top: 14px; font-size: 26px; line-height: 1.35; }
 #translation:empty { display: none; }
@@ -56,16 +68,16 @@ body {
   gap: 16px;
   margin-top: 18px;
   padding-top: 14px;
-  border-top: 1px solid #ccd5d1;
+  border-top: 1px solid var(--line);
 }
-.spelling { font-size: 24px; color: #12604a; }
-.examples, .others { color: #4b5a54; }
+.spelling { font-size: 24px; color: var(--accent); }
+.examples, .others { color: var(--muted); }
 .others { margin-top: 10px; }
 .choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
-.choices button { width: 50px; min-height: 50px; padding: 0; font-size: 26px; color: #17211d; }
+.choices button { width: 50px; min-height: 50px; padding: 0; font-size: 26px; color: var(--text); }
 #new { margin-top: 20px; }
 
-#writing { flex: none; border-top: 1px solid #b9c4bf; background: #e6ebe8; }
+#writing { flex: none; border-top: 1px solid var(--line); background: var(--bar); }
 #status { margin: 0; padding: 10px 12px 0; }
 #status:empty { display: none; }
 .tools { display: flex; gap: 8px; padding: 10px 12px; }
@@ -79,7 +91,7 @@ body {
   width: min(100vw, 168dvh);
   aspect-ratio: 4;
   margin: 0 auto;
-  background: #fff;
+  background: var(--pad);
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -89,15 +101,15 @@ body {
 button, input {
   min-height: 48px;
   padding: 0 12px;
-  border: 1px solid #b9c4bf;
+  border: 1px solid var(--line);
   border-radius: 8px;
-  background: #fff;
+  background: var(--button);
   color: inherit;
   font: inherit;
 }
 button { cursor: pointer; }
 button:disabled { opacity: .45; cursor: default; }
-button.primary { background: #12604a; border-color: #12604a; color: #fff; }
-:focus-visible { outline: 3px solid #e0912f; outline-offset: 2px; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #1d1206; }
+:focus-visible { outline: 3px solid #ffe2c2; outline-offset: 2px; }
 
 #gate { display: grid; gap: 10px; max-width: 520px; margin: 0 auto; padding: 20vh 20px 0; }

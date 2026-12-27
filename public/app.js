@@ -43,10 +43,10 @@ let strokes = [];
 let current = null;
 let penSeen = false;
 
-function drawStrokes(target, points, width) {
+function drawStrokes(target, points, width, color) {
   target.lineWidth = width;
   target.lineCap = target.lineJoin = 'round';
-  target.strokeStyle = target.fillStyle = '#17211d';
+  target.strokeStyle = target.fillStyle = color;
   for (const stroke of points) {
     target.beginPath();
     if (stroke.length === 1) {
@@ -63,7 +63,7 @@ function renderPad() {
   const { width, height } = pad;
   ctx.clearRect(0, 0, width, height);
   const box = width / BOXES;
-  ctx.strokeStyle = '#b9c4bf';
+  ctx.strokeStyle = '#4a3f37';
   ctx.lineWidth = devicePixelRatio;
   for (let i = 1; i < BOXES; i++) {
     ctx.beginPath();
@@ -71,7 +71,7 @@ function renderPad() {
     ctx.lineTo(i * box, height);
     ctx.stroke();
   }
-  drawStrokes(ctx, strokes.map((s) => s.map(([x, y]) => [x * box, y * box])), box * 0.028);
+  drawStrokes(ctx, strokes.map((s) => s.map(([x, y]) => [x * box, y * box])), box * 0.028, '#ffb06b');
   $('undo').disabled = $('clear').disabled = $('read').disabled = strokes.length === 0;
 }
 
@@ -137,7 +137,8 @@ function strokesByBox() {
   return boxes.filter((box) => box.length);
 }
 
-// Centres one geulja on a white square so its size and position in the box don't matter.
+// Centres one geulja in black on a white square, so its size, position and colour on screen don't
+// matter.
 function toImage(drawing) {
   const size = 448;
   const margin = 56;
@@ -155,7 +156,7 @@ function toImage(drawing) {
   const target = canvas.getContext('2d');
   target.fillStyle = '#fff';
   target.fillRect(0, 0, size, size);
-  drawStrokes(target, drawing.map((s) => s.map(place)), 12);
+  drawStrokes(target, drawing.map((s) => s.map(place)), 12, '#000');
   return canvas.toDataURL('image/png').split(',')[1];
 }
 
