@@ -65,10 +65,12 @@ function renderPad() {
   const box = width / BOXES;
   ctx.strokeStyle = '#4a3f37';
   ctx.lineWidth = devicePixelRatio;
-  for (let i = 1; i < BOXES; i++) {
+  for (let i = 0; i <= BOXES; i++) {
+    // The outermost lines are nudged inwards so they aren't cut in half by the canvas edge.
+    const x = Math.min(width - ctx.lineWidth / 2, Math.max(ctx.lineWidth / 2, i * box));
     ctx.beginPath();
-    ctx.moveTo(i * box, 0);
-    ctx.lineTo(i * box, height);
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, height);
     ctx.stroke();
   }
   drawStrokes(ctx, strokes.map((s) => s.map(([x, y]) => [x * box, y * box])), box * 0.028, '#ffb06b');
