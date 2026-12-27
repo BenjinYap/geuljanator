@@ -169,7 +169,7 @@ function toImage(drawing) {
 let items = [];
 let translateRequest = null;
 
-const charOf = (item) => item.candidates[item.choice].char;
+const charOf = (item) => item.candidates[item.choice];
 
 function renderSentence() {
   $('sentence').replaceChildren(...items.map((item) => {
@@ -188,7 +188,7 @@ function renderTranslateButton() {
   $('translate').disabled = !items.length || items.some((item) => item.pending) || translateRequest !== null;
 }
 
-// Shows the letters, meaning and lookalikes of each geulja in the latest read.
+// Shows the letters and lookalikes of each geulja in the latest read.
 function renderDetail() {
   const read = items.filter((item) => item.candidates);
   const latest = read.filter((item) => item.batch === read.at(-1).batch);
@@ -204,14 +204,11 @@ function element(tag, className, ...content) {
 }
 
 function detailOf(item) {
-  const { char, meanings, note, examples } = item.candidates[item.choice];
   const detail = element('div', '',
-    element('div', 'spelling', `${char} = ${spell(char).join(' + ')}`),
-    element('div', '', meanings.join(', ') || note || 'Not a word by itself.'),
-    ...examples.map(({ word, meaning }) => element('div', 'examples', `${word}: ${meaning}`)));
+    element('div', 'spelling', `${charOf(item)} = ${spell(charOf(item)).join(' + ')}`));
   const choices = item.candidates.flatMap((other, i) => {
     if (i === item.choice) return [];
-    const button = element('button', '', other.char);
+    const button = element('button', '', other);
     button.type = 'button';
     button.addEventListener('click', () => {
       item.choice = i;

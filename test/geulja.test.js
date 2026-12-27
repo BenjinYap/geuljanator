@@ -16,7 +16,7 @@ const post = (passcode, images = ['AAAA']) => POST(new Request('http://localhost
 const gemini = (...entries) => Response.json({
   candidates: [{ content: { parts: [{ text: JSON.stringify({ geulja: entries.map((candidates) => ({ candidates })) }) }] } }],
 });
-const mul = { char: '물', meanings: ['water'], note: '', examples: [] };
+const mul = '물';
 
 test('spells blocks and letters', () => {
   assert.deepEqual(spell('한'), ['ㅎ', 'ㅏ', 'ㄴ']);
@@ -35,8 +35,8 @@ test('every syllable matches Unicode decomposition', () => {
 });
 
 test('drops duplicates and anything that is not one geulja', () => {
-  const chars = cleanCandidates({ candidates: ['물', '물', '한글', 'A', '\u1112\u1161\u11ab'].map((char) => ({ char })) });
-  assert.deepEqual(chars.map((c) => c.char), ['물', '한']);
+  const chars = cleanCandidates(['물', '물', '한글', 'A', '\u1112\u1161\u11ab']);
+  assert.deepEqual(chars, ['물', '한']);
 });
 
 test('rejects a wrong passcode without calling Gemini', async () => {
@@ -57,10 +57,10 @@ test('sends each geulja as its own labelled image and keeps the order', async ()
   let parts;
   globalThis.fetch = async (url, options) => {
     parts = JSON.parse(options.body).contents[0].parts;
-    return gemini([mul], [], [{ ...mul, char: '한' }]);
+    return gemini([mul], [], ['한']);
   };
   const { geulja } = await (await post('비밀 1', ['AAAA', 'BBBB', 'CCCC'])).json();
-  assert.deepEqual(geulja.map((g) => g.candidates[0]?.char), ['물', undefined, '한']);
+  assert.deepEqual(geulja.map((g) => g.candidates[0]), ['물', undefined, '한']);
   assert.deepEqual(parts.slice(0, -1).map((p) => p.text ?? p.inline_data.data),
     ['Geulja 1:', 'AAAA', 'Geulja 2:', 'BBBB', 'Geulja 3:', 'CCCC']);
 });

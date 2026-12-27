@@ -84,7 +84,7 @@ body {
   border-top: 1px solid var(--line);
 }
 .spelling { font-size: 24px; color: var(--accent); }
-.examples, .others { color: var(--muted); }
+.others { color: var(--muted); }
 .others { margin-top: 10px; }
 .choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .choices button { width: 50px; min-height: 50px; padding: 0; font-size: 26px; color: var(--text); }
