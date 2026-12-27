@@ -30,10 +30,18 @@ body {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 20px;
 }
-/* Centred and 800px wide, growing outwards only when the sentence needs more room. */
-#content { width: fit-content; min-width: min(800px, 100%); max-width: 100%; margin: 0 auto; }
+/* Centred with 800px of room inside, growing outwards only when the sentence needs more. */
+#content {
+  width: fit-content;
+  min-width: min(842px, 100%);
+  max-width: 100%;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 20px;
+  border: solid var(--line);
+  border-width: 0 1px;
+}
 #translation, #detail { width: 0; min-width: 100%; }
 #empty, #translation { margin: 0; }
 #empty { color: var(--muted); }
