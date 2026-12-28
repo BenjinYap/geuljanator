@@ -49,24 +49,37 @@ body {
 #sentence { display: flex; flex-wrap: wrap; align-items: flex-start; row-gap: 12px; }
 /* Square cells with the same lines and background as the writing boxes. Neighbours overlap by 1px
    so they share a line. */
-.geulja { width: 48px; margin-right: -1px; text-align: center; }
+.geulja { width: 28px; margin-right: -1px; text-align: center; }
 .char {
-  height: 48px;
+  height: 28px;
   border: 1px solid var(--line);
   background: var(--pad);
   font-size: 20px;
-  line-height: 46px;
+  line-height: 26px;
 }
 .char + .char { margin-top: -1px; }
 .myeongjo { font-family: "Nanum Myeongjo", serif; }
 /* This font draws its characters much smaller than the others. */
 .handwriting { font-family: "Nanum Pen Script", cursive; font-size: 27px; }
-.sound { min-height: 1.4em; margin-top: 3px; font-size: 12px; line-height: 1.4; color: var(--accent); white-space: nowrap; }
+/* Romanizations are wider than a cell, so every other one sits a row lower, giving each the width
+   of two. A tick joins the lower ones to their cell. */
+.sound {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 17px;
+  margin-top: 3px;
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.geulja:nth-child(even) .sound { margin-top: 0; }
+.geulja:nth-child(even) .sound::before { content: ""; width: 1px; height: 18px; margin-bottom: 1px; background: var(--line); }
 
 .delete, #backspace {
   display: grid;
   place-items: center;
-  width: 48px;
   padding: 0;
   border: 0;
   background: none;
@@ -74,9 +87,9 @@ body {
   transition: background-color .12s, color .12s;
   -webkit-tap-highlight-color: transparent;
 }
-.delete { min-height: 36px; height: 36px; font-size: 20px; line-height: 1; }
-/* Level with the first row of characters, below the row of delete buttons. */
-#backspace { height: 48px; margin: 36px 0 0 8px; }
+.delete { width: 28px; min-height: 36px; height: 36px; font-size: 20px; line-height: 1; }
+/* Centred on the first row of characters, but taller than it so it's easy to tap. */
+#backspace { width: 48px; height: 48px; margin: 26px 0 0 6px; }
 
 /* Hover is only for pointers that can hover, so it doesn't stick after a tap. */
 @media (hover: hover) {
