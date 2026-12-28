@@ -31,15 +31,15 @@
           </button>
         </div>
         <p id="translation" aria-live="polite"></p>
-        <button id="new" type="button" hidden>New sentence</button>
+        <div id="actions" hidden>
+          <button id="translate" type="button">Translate</button>
+          <button id="new" type="button">New sentence</button>
+        </div>
       </div>
     </section>
 
     <section id="writing">
       <p id="status" role="status"></p>
-      <div class="tools">
-        <button id="translate" type="button">Translate</button>
-      </div>
       <div id="boxes">
         <canvas id="pad" aria-label="Writing area"></canvas>
         <div id="clears"></div>

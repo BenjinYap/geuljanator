@@ -134,12 +134,11 @@ body {
 #translation { margin-top: 14px; font-size: 26px; line-height: 1.35; }
 #translation:empty { display: none; }
 
-#new { margin-top: 20px; }
+#actions { display: flex; gap: 8px; margin-top: 20px; }
 
 #writing { flex: none; border-top: 1px solid var(--line); background: var(--bar); }
-#status { margin: 0; padding: 10px 12px 0; }
+#status { margin: 0; padding: 10px 12px; }
 #status:empty { display: none; }
-.tools { display: flex; gap: 8px; padding: 10px 12px; }
 
 #boxes {
   position: relative;
@@ -165,7 +164,13 @@ body {
   right: calc(100% - var(--box) * 25% + 8px);
   bottom: 8px;
   --reach: -8px;
+  background: var(--accent);
+  color: #1d1206;
 }
+@media (hover: hover) {
+  #send:hover { background: #ffb06b; color: #1d1206; }
+}
+#send:active { background: #d06f16; color: #1d1206; }
 
 #pad {
   display: block;

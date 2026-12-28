@@ -240,7 +240,7 @@ function renderSentence() {
   (rows.at(-1) ?? $('sentence')).append(backspace);
   $('sentence').replaceChildren(...(rows.length ? rows : [backspace]));
   $('empty').hidden = items.length > 0;
-  $('new').hidden = $('backspace').hidden = items.length === 0;
+  $('actions').hidden = $('backspace').hidden = items.length === 0;
   renderTranslateButton();
 }
 
