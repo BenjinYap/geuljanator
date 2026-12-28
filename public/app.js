@@ -165,8 +165,9 @@ function toImage(drawing) {
 // ---------- Sentence ----------
 
 // Each item is a geulja { char }, or one still being read { pending: true }.
-// TEMPORARY: starts with a sample sentence. Change back to [] to start empty.
-let items = [...'안녕하세요'].map((char) => ({ char }));
+// TEMPORARY: starts with a sample sentence, then the geulja with the widest romanizations (뾍,
+// ppwaeng, is the widest of all) to test the spacing. Change back to [] to start empty.
+let items = [...'안녕하세요뾍뾍뾍뾍쵕쐥꽹뼝'].map((char) => ({ char }));
 let translateRequest = null;
 
 function element(tag, className, ...content) {
