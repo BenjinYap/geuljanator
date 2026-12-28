@@ -178,7 +178,7 @@ function element(tag, className, ...content) {
 }
 
 const FONTS = ['gothic', 'myeongjo', 'handwriting'];
-const CELL = 28;
+const CELL = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cell'));
 let perRow = 1;
 
 // Each font's line is one plain run of text, so the browser selects it like any other text. That

@@ -8,6 +8,8 @@
   --text: #f6eee7;
   --muted: #b9aa9d;
   --accent: #ff9233;
+  /* Width of one character in the sentence. */
+  --cell: 28px;
 }
 
 * { box-sizing: border-box; }
@@ -49,21 +51,21 @@ body {
 #sentence { display: grid; row-gap: 12px; }
 .row { display: flex; align-items: flex-start; }
 .cells { display: flex; }
-.cells > * { flex: none; width: 28px; }
+.cells > * { flex: none; width: var(--cell); }
 
 /* One run of text per font. Every character in these fonts is equally wide (--advance), so letter
-   spacing alone puts them 28px apart, over a grid that is only a background. */
+   spacing alone puts them one cell apart, over a grid that is only a background. */
 .line {
   width: 0;
   min-width: 100%;
   height: 28px;
-  padding-left: calc((28px - var(--advance)) / 2);
+  padding-left: calc((var(--cell) - var(--advance)) / 2);
   border-top: 1px solid var(--line);
-  background: linear-gradient(to right, var(--line) 1px, var(--pad) 1px) 0 0 / 28px 100%;
+  background: linear-gradient(to right, var(--line) 1px, var(--pad) 1px) 0 0 / var(--cell) 100%;
   box-shadow: 1px 0 var(--line);
   font-size: 20px;
   line-height: 27px;
-  letter-spacing: calc(28px - var(--advance));
+  letter-spacing: calc(var(--cell) - var(--advance));
   white-space: nowrap;
 }
 .gothic { --advance: .92em; font-family: "Noto Sans KR", sans-serif; }
@@ -73,8 +75,8 @@ body {
 .pending {
   display: inline-block;
   position: relative;
-  left: calc((var(--advance) - 28px) / 2);
-  width: 28px;
+  left: calc((var(--advance) - var(--cell)) / 2);
+  width: var(--cell);
   letter-spacing: 0;
   text-align: center;
 }
@@ -85,15 +87,15 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-height: 17px;
+  min-height: 14px;
   margin-top: 3px;
-  font-size: 12px;
-  line-height: 17px;
+  font-size: 10px;
+  line-height: 14px;
   color: var(--accent);
   white-space: nowrap;
 }
 .sound:nth-child(even) { margin-top: 0; }
-.sound:nth-child(even)::before { content: ""; width: 1px; height: 18px; margin-bottom: 1px; background: var(--line); }
+.sound:nth-child(even)::before { content: ""; width: 1px; height: 16px; margin-bottom: 1px; background: var(--line); }
 
 .delete, #backspace {
   display: grid;
