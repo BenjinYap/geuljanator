@@ -50,20 +50,37 @@ body {
 
 #sentence { display: grid; row-gap: 12px; }
 .row { display: flex; align-items: flex-start; }
-/* The show/hide buttons, level with the font lines. Only the first row has them. */
-.toggles { flex: none; width: 40px; padding-top: 36px; }
-.toggles button {
+/* Every icon button looks the same and fits the width of one character. --reach makes the area that
+   can be tapped larger than it looks, where there is room. */
+.icon {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 28px;
-  min-height: 28px;
+  width: 22px;
+  height: 22px;
+  min-height: 0;
   padding: 0;
   border: 0;
+  border-radius: 5px;
   background: none;
   color: var(--muted);
+  transition: background-color .12s, color .12s, opacity .12s;
+  -webkit-tap-highlight-color: transparent;
 }
-.toggles button[aria-pressed=false] { opacity: .5; }
+.icon::after { content: ""; position: absolute; inset: var(--reach, 0); }
+/* Hover is only for pointers that can hover, so it doesn't stick after a tap. */
+@media (hover: hover) {
+  .icon:enabled:hover { background: #3a312a; color: var(--text); opacity: 1; }
+}
+.icon:enabled:active { background: var(--accent); color: #1d1206; opacity: 1; }
+
+/* The show/hide buttons, level with the font lines. Only the first row has them. */
+.toggles { flex: none; width: 40px; padding-top: 28px; }
+.toggles .icon { margin: 3px 0 6px 6px; --reach: -3px -8px; }
+.toggles .icon:last-child { margin-bottom: 0; }
+.toggles .icon[aria-pressed=false] { opacity: .5; }
+.deletes { height: 28px; }
+.deletes .icon { --reach: -8px 0 -6px; }
 .cells { display: flex; }
 .cells > * { flex: none; width: var(--cell); }
 
@@ -111,25 +128,8 @@ body {
 .sound:nth-child(even) { margin-top: 1px; }
 .sound:nth-child(even)::before { content: ""; width: 1px; height: 16px; margin-bottom: 1px; background: var(--line); }
 
-.delete, #backspace {
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  transition: background-color .12s, color .12s;
-  -webkit-tap-highlight-color: transparent;
-}
-.delete { min-height: 36px; height: 36px; font-size: 20px; line-height: 1; }
-/* Centred on the first row of characters, but taller than it so it's easy to tap. */
-#backspace { width: 48px; height: 48px; margin: 26px 0 0 6px; }
-
-/* Hover is only for pointers that can hover, so it doesn't stick after a tap. */
-@media (hover: hover) {
-  .delete:hover, #backspace:hover { background: #4a211b; color: #ff9d8f; }
-}
-.delete:active, #backspace:active { background: #6b2a21; color: #ff9d8f; }
+/* Level with the first font line. */
+#backspace { margin: 31px 0 0 12px; --reach: -11px; }
 
 #translation { margin-top: 14px; font-size: 26px; line-height: 1.35; }
 #translation:empty { display: none; }
@@ -157,27 +157,14 @@ body {
   justify-items: end;
   pointer-events: none;
 }
-#clears button {
-  width: 40px;
-  min-height: 40px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  font-size: 24px;
-  line-height: 1;
-}
-#clears button:enabled { pointer-events: auto; }
+#clears .icon { margin: 8px; --reach: -8px; }
+#clears .icon:enabled { pointer-events: auto; }
 /* In the bottom right corner of the box numbered --box, counting from 1. */
 #send {
   position: absolute;
-  right: calc(100% - var(--box) * 25% + 6px);
-  bottom: 6px;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  min-height: 44px;
-  padding: 0;
+  right: calc(100% - var(--box) * 25% + 8px);
+  bottom: 8px;
+  --reach: -8px;
 }
 
 #pad {

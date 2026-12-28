@@ -140,13 +140,8 @@ function setStrokes(next) {
   renderPad();
 }
 
-$('clears').append(...Array.from({ length: BOXES }, (_, i) => {
-  const button = element('button', '', '×');
-  button.type = 'button';
-  button.ariaLabel = `Clear box ${i + 1}`;
-  button.addEventListener('click', () => setStrokes(strokes.filter((stroke) => boxOf(stroke) !== i)));
-  return button;
-}));
+$('clears').append(...Array.from({ length: BOXES }, (_, i) => (
+  iconButton('x', `Clear box ${i + 1}`, () => setStrokes(strokes.filter((stroke) => boxOf(stroke) !== i))))));
 
 // Groups the strokes by box, leaving out empty boxes.
 function strokesByBox() {
@@ -193,22 +188,28 @@ function element(tag, className, ...content) {
   return node;
 }
 
+// A button showing one of the icon templates in the page.
+function iconButton(icon, label, onClick) {
+  const button = element('button', 'icon', $(icon).content.cloneNode(true));
+  button.type = 'button';
+  button.ariaLabel = label;
+  button.addEventListener('click', onClick);
+  return button;
+}
+
 const FONTS = ['gothic', 'myeongjo', 'handwriting'];
 const hiddenFonts = new Set((localStorage.getItem(HIDDEN_FONTS_KEY) ?? '').split(','));
 
 function toggles() {
   return FONTS.map((font) => {
     const shown = !hiddenFonts.has(font);
-    const button = element('button', '', $(shown ? 'eye' : 'eye-off').content.cloneNode(true));
-    button.type = 'button';
-    button.ariaLabel = `Show ${font}`;
-    button.ariaPressed = shown;
-    button.addEventListener('click', () => {
+    const button = iconButton(shown ? 'eye' : 'eye-off', `Show ${font}`, () => {
       if (shown) hiddenFonts.add(font);
       else hiddenFonts.delete(font);
       localStorage.setItem(HIDDEN_FONTS_KEY, [...hiddenFonts].filter(Boolean).join(','));
       renderSentence();
     });
+    button.ariaPressed = shown;
     return button;
   });
 }
@@ -219,13 +220,8 @@ let perRow = 1;
 // Each font's line is one plain run of text, so the browser selects it like any other text. That
 // is also why long sentences are split into rows here: the lines have to break at the same place.
 function rowOf(row, isFirst) {
-  const deletes = row.map((item) => {
-    const x = element('button', 'delete', '×');
-    x.type = 'button';
-    x.ariaLabel = item.pending ? 'Delete' : `Delete ${item.char}`;
-    x.addEventListener('click', () => remove(item));
-    return x;
-  });
+  const deletes = row.map((item) => (
+    iconButton('x', item.pending ? 'Delete' : `Delete ${item.char}`, () => remove(item))));
   const lines = FONTS.map((font) => {
     const line = element('div', `line ${font}${hiddenFonts.has(font) ? ' off' : ''}`);
     line.append(...row.map((item) => (item.pending ? element('span', 'pending', '…') : item.char)));
@@ -234,7 +230,7 @@ function rowOf(row, isFirst) {
   });
   const sounds = row.map((item) => element('div', 'sound', item.pending ? '' : romanize(item.char)));
   return element('div', 'row', element('div', 'toggles', ...(isFirst ? toggles() : [])), element('div', 'columns',
-    element('div', 'cells', ...deletes), ...lines, element('div', 'cells', ...sounds)));
+    element('div', 'cells deletes', ...deletes), ...lines, element('div', 'cells', ...sounds)));
 }
 
 function renderSentence() {
