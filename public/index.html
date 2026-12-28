@@ -22,7 +22,7 @@
   <main id="app" hidden>
     <section id="output">
       <div id="content">
-        <p id="empty">Write one geulja in each box, then tap Send.</p>
+        <p id="empty">Write one geulja in each box, then tap the send button.</p>
         <div id="sentence" lang="ko">
           <button id="backspace" type="button" aria-label="Backspace" hidden>
             <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -43,11 +43,14 @@
       <div id="boxes">
         <canvas id="pad" aria-label="Writing area"></canvas>
         <div id="clears"></div>
-        <div id="send-row">
-          <button id="send" type="button" class="primary" hidden>Send</button>
-        </div>
+        <button id="send" type="button" class="primary" aria-label="Send" hidden>
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg>
+        </button>
       </div>
     </section>
   </main>
+
+  <template id="eye"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></template>
+  <template id="eye-off"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.9 5.2A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3 3.9M6.3 6.5A17 17 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/></svg></template>
 </body>
 </html>

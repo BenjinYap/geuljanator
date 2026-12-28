@@ -4,6 +4,7 @@ const $ = (id) => document.getElementById(id);
 const pad = $('pad');
 const ctx = pad.getContext('2d');
 const PASSCODE_KEY = 'geuljanator-passcode';
+const HIDDEN_FONTS_KEY = 'geuljanator-hidden-fonts';
 
 // ---------- API ----------
 
@@ -86,7 +87,7 @@ function renderPad() {
   const drawn = new Set(strokes.map(boxOf));
   [...$('clears').children].forEach((button, i) => { button.disabled = !drawn.has(i); });
   $('send').hidden = strokes.length === 0;
-  $('send').style.gridColumn = lastBox + 1;
+  $('send').style.setProperty('--box', lastBox + 1);
 }
 
 function addPoints(event) {
@@ -193,12 +194,31 @@ function element(tag, className, ...content) {
 }
 
 const FONTS = ['gothic', 'myeongjo', 'handwriting'];
+const hiddenFonts = new Set((localStorage.getItem(HIDDEN_FONTS_KEY) ?? '').split(','));
+
+function toggles() {
+  return FONTS.map((font) => {
+    const shown = !hiddenFonts.has(font);
+    const button = element('button', '', $(shown ? 'eye' : 'eye-off').content.cloneNode(true));
+    button.type = 'button';
+    button.ariaLabel = `Show ${font}`;
+    button.ariaPressed = shown;
+    button.addEventListener('click', () => {
+      if (shown) hiddenFonts.add(font);
+      else hiddenFonts.delete(font);
+      localStorage.setItem(HIDDEN_FONTS_KEY, [...hiddenFonts].filter(Boolean).join(','));
+      renderSentence();
+    });
+    return button;
+  });
+}
+
 const CELL = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cell'));
 let perRow = 1;
 
 // Each font's line is one plain run of text, so the browser selects it like any other text. That
 // is also why long sentences are split into rows here: the lines have to break at the same place.
-function rowOf(row) {
+function rowOf(row, isFirst) {
   const deletes = row.map((item) => {
     const x = element('button', 'delete', '×');
     x.type = 'button';
@@ -207,20 +227,20 @@ function rowOf(row) {
     return x;
   });
   const lines = FONTS.map((font) => {
-    const line = element('div', `line ${font}`);
+    const line = element('div', `line ${font}${hiddenFonts.has(font) ? ' off' : ''}`);
     line.append(...row.map((item) => (item.pending ? element('span', 'pending', '…') : item.char)));
     line.normalize();
     return line;
   });
   const sounds = row.map((item) => element('div', 'sound', item.pending ? '' : romanize(item.char)));
-  return element('div', 'row', element('div', 'columns',
+  return element('div', 'row', element('div', 'toggles', ...(isFirst ? toggles() : [])), element('div', 'columns',
     element('div', 'cells', ...deletes), ...lines, element('div', 'cells', ...sounds)));
 }
 
 function renderSentence() {
   const backspace = $('backspace');
   const rows = [];
-  for (let i = 0; i < items.length; i += perRow) rows.push(rowOf(items.slice(i, i + perRow)));
+  for (let i = 0; i < items.length; i += perRow) rows.push(rowOf(items.slice(i, i + perRow), i === 0));
   (rows.at(-1) ?? $('sentence')).append(backspace);
   $('sentence').replaceChildren(...(rows.length ? rows : [backspace]));
   $('empty').hidden = items.length > 0;
@@ -337,9 +357,10 @@ new ResizeObserver(() => {
   renderPad();
 }).observe(pad);
 
-// Leaves room for the section's padding and borders (42px) and the backspace button (54px).
+// Leaves room for the section's padding and borders (42px), the font toggles (40px) and the
+// backspace button (54px).
 new ResizeObserver(() => {
-  const fits = Math.max(1, Math.floor(($('output').clientWidth - 96) / CELL));
+  const fits = Math.max(1, Math.floor(($('output').clientWidth - 136) / CELL));
   if (fits === perRow) return;
   perRow = fits;
   renderSentence();

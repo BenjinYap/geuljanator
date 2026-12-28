@@ -50,6 +50,20 @@ body {
 
 #sentence { display: grid; row-gap: 12px; }
 .row { display: flex; align-items: flex-start; }
+/* The show/hide buttons, level with the font lines. Only the first row has them. */
+.toggles { flex: none; width: 40px; padding-top: 36px; }
+.toggles button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+}
+.toggles button[aria-pressed=false] { opacity: .5; }
 .cells { display: flex; }
 .cells > * { flex: none; width: var(--cell); }
 
@@ -62,7 +76,7 @@ body {
   padding-left: calc((var(--cell) - var(--advance)) / 2);
   border-top: 1px solid var(--line);
   background: linear-gradient(to right, var(--line) 1px, var(--pad) 1px) 0 0 / var(--cell) 100%;
-  box-shadow: 1px 0 var(--line);
+  box-shadow: 1px 0 var(--line), 0 1px var(--line), 1px 1px var(--line);
   font-size: 20px;
   line-height: 27px;
   letter-spacing: calc(var(--cell) - var(--advance));
@@ -71,7 +85,9 @@ body {
 .gothic { --advance: .92em; font-family: "Noto Sans KR", sans-serif; }
 .myeongjo { --advance: .95em; font-family: "Nanum Myeongjo", serif; }
 /* This font draws its characters smaller than the others. */
-.handwriting { --advance: .805em; font-family: "Hi Melody", cursive; font-size: 23px; border-bottom: 1px solid var(--line); height: 29px; }
+.handwriting { --advance: .805em; font-family: "Hi Melody", cursive; font-size: 23px; }
+/* Keeps its place, so the line stays level with its button. */
+.line.off { visibility: hidden; }
 .pending {
   display: inline-block;
   position: relative;
@@ -88,13 +104,13 @@ body {
   flex-direction: column;
   align-items: center;
   min-height: 14px;
-  margin-top: 3px;
+  margin-top: 4px;
   font-size: 10px;
   line-height: 14px;
   color: var(--accent);
   white-space: nowrap;
 }
-.sound:nth-child(even) { margin-top: 0; }
+.sound:nth-child(even) { margin-top: 1px; }
 .sound:nth-child(even)::before { content: ""; width: 1px; height: 16px; margin-bottom: 1px; background: var(--line); }
 
 .delete, #backspace {
@@ -134,9 +150,15 @@ body {
   width: min(100vw, 168dvh);
   margin: 0 auto;
 }
-#clears, #send-row { display: grid; grid-template-columns: repeat(4, 1fr); }
 /* Lies over the canvas, letting the pen through everywhere except on the buttons. */
-#clears { position: absolute; inset: 0 0 auto; justify-items: end; pointer-events: none; }
+#clears {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  justify-items: end;
+  pointer-events: none;
+}
 #clears button {
   width: 40px;
   min-height: 40px;
@@ -148,9 +170,17 @@ body {
   line-height: 1;
 }
 #clears button:enabled { pointer-events: auto; }
-/* Always takes up its space, so nothing moves when the button appears. */
-#send-row { height: 68px; padding: 10px 0; }
-#send { margin: 0 10px; }
+/* In the bottom right corner of the box numbered --box, counting from 1. */
+#send {
+  position: absolute;
+  right: calc(100% - var(--box) * 25% + 6px);
+  bottom: 6px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
 
 #pad {
   display: block;
