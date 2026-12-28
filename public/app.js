@@ -42,6 +42,7 @@ const BOXES = 4;
 let strokes = [];
 let current = null;
 let penSeen = false;
+let lastBox = 0;
 
 function drawStrokes(target, points, width, color) {
   target.lineWidth = width;
@@ -59,6 +60,14 @@ function drawStrokes(target, points, width, color) {
   }
 }
 
+const clampBox = (x) => Math.min(BOXES - 1, Math.max(0, Math.floor(x)));
+
+// The box a stroke is mostly in.
+function boxOf(stroke) {
+  const xs = stroke.map((p) => p[0]);
+  return clampBox((Math.min(...xs) + Math.max(...xs)) / 2);
+}
+
 function renderPad() {
   const { width, height } = pad;
   ctx.clearRect(0, 0, width, height);
@@ -74,7 +83,10 @@ function renderPad() {
     ctx.stroke();
   }
   drawStrokes(ctx, strokes.map((s) => s.map(([x, y]) => [x * box, y * box])), box * 0.028, '#ffb06b');
-  $('undo').disabled = $('clear').disabled = $('read').disabled = strokes.length === 0;
+  const drawn = new Set(strokes.map(boxOf));
+  [...$('clears').children].forEach((button, i) => { button.disabled = !drawn.has(i); });
+  $('send').hidden = strokes.length === 0;
+  $('send').style.gridColumn = lastBox + 1;
 }
 
 function addPoints(event) {
@@ -103,6 +115,7 @@ pad.addEventListener('pointerdown', (event) => {
   current = { id: event.pointerId, type: event.pointerType, points: [] };
   strokes.push(current.points);
   addPoints(event);
+  lastBox = clampBox(current.points[0][0]);
   $('status').textContent = '';
   renderPad();
 });
@@ -125,17 +138,19 @@ function setStrokes(next) {
   current = null;
   renderPad();
 }
-$('undo').addEventListener('click', () => setStrokes(strokes.slice(0, -1)));
-$('clear').addEventListener('click', () => setStrokes([]));
 
-// Groups the strokes by the box each one is mostly in, leaving out empty boxes.
+$('clears').append(...Array.from({ length: BOXES }, (_, i) => {
+  const button = element('button', '', '×');
+  button.type = 'button';
+  button.ariaLabel = `Clear box ${i + 1}`;
+  button.addEventListener('click', () => setStrokes(strokes.filter((stroke) => boxOf(stroke) !== i)));
+  return button;
+}));
+
+// Groups the strokes by box, leaving out empty boxes.
 function strokesByBox() {
   const boxes = Array.from({ length: BOXES }, () => []);
-  for (const stroke of strokes) {
-    const xs = stroke.map((p) => p[0]);
-    const middle = (Math.min(...xs) + Math.max(...xs)) / 2;
-    boxes[Math.min(BOXES - 1, Math.max(0, Math.floor(middle)))].push(stroke);
-  }
+  for (const stroke of strokes) boxes[boxOf(stroke)].push(stroke);
   return boxes.filter((box) => box.length);
 }
 
@@ -237,7 +252,7 @@ $('new').addEventListener('click', () => {
 });
 
 // The pad empties straight away so the next geulja can be written while these are read.
-$('read').addEventListener('click', async () => {
+$('send').addEventListener('click', async () => {
   const drawings = strokesByBox();
   const images = drawings.map(toImage);
   const added = drawings.map(() => ({ pending: true }));

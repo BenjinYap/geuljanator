@@ -22,7 +22,7 @@
   <main id="app" hidden>
     <section id="output">
       <div id="content">
-        <p id="empty">Write one geulja in each box, then tap Read.</p>
+        <p id="empty">Write one geulja in each box, then tap Send.</p>
         <div id="sentence" lang="ko">
           <button id="backspace" type="button" aria-label="Backspace" hidden>
             <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -38,12 +38,15 @@
     <section id="writing">
       <p id="status" role="status"></p>
       <div class="tools">
-        <button id="undo" type="button">Undo</button>
-        <button id="clear" type="button">Clear</button>
         <button id="translate" type="button">Translate</button>
-        <button id="read" type="button" class="primary">Read</button>
       </div>
-      <canvas id="pad" aria-label="Writing area"></canvas>
+      <div id="boxes">
+        <canvas id="pad" aria-label="Writing area"></canvas>
+        <div id="clears"></div>
+        <div id="send-row">
+          <button id="send" type="button" class="primary" hidden>Send</button>
+        </div>
+      </div>
     </section>
   </main>
 </body>

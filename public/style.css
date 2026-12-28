@@ -126,16 +126,36 @@ body {
 #status { margin: 0; padding: 10px 12px 0; }
 #status:empty { display: none; }
 .tools { display: flex; gap: 8px; padding: 10px 12px; }
-.tools button { flex: 1; }
-.tools .primary { flex: 2; }
 
-#pad {
-  display: block;
+#boxes {
+  position: relative;
   /* Four square boxes side by side, as large as fits. */
   width: min(100vw, 168vh);
   width: min(100vw, 168dvh);
-  aspect-ratio: 4;
   margin: 0 auto;
+}
+#clears, #send-row { display: grid; grid-template-columns: repeat(4, 1fr); }
+/* Lies over the canvas, letting the pen through everywhere except on the buttons. */
+#clears { position: absolute; inset: 0 0 auto; justify-items: end; pointer-events: none; }
+#clears button {
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 24px;
+  line-height: 1;
+}
+#clears button:enabled { pointer-events: auto; }
+/* Always takes up its space, so nothing moves when the button appears. */
+#send-row { height: 68px; padding: 10px 0; }
+#send { margin: 0 10px; }
+
+#pad {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4;
   background: var(--pad);
   touch-action: none;
   user-select: none;
