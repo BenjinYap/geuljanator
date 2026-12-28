@@ -165,7 +165,8 @@ function toImage(drawing) {
 // ---------- Sentence ----------
 
 // Each item is a geulja { char }, or one still being read { pending: true }.
-let items = [];
+// TEMPORARY: starts with a sample sentence. Change back to [] to start empty.
+let items = [...'안녕하세요'].map((char) => ({ char }));
 let translateRequest = null;
 
 function element(tag, className, ...content) {
