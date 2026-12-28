@@ -46,18 +46,27 @@ body {
 #empty, #translation { margin: 0; }
 #empty { color: var(--muted); }
 
-#sentence { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 6px; }
-.geulja { min-width: 64px; text-align: center; }
-.char { height: 64px; font-size: 48px; line-height: 64px; }
+#sentence { display: flex; flex-wrap: wrap; align-items: flex-start; row-gap: 12px; }
+/* Square cells with the same lines and background as the writing boxes. Neighbours overlap by 1px
+   so they share a line. */
+.geulja { width: 48px; margin-right: -1px; text-align: center; }
+.char {
+  height: 48px;
+  border: 1px solid var(--line);
+  background: var(--pad);
+  font-size: 20px;
+  line-height: 46px;
+}
+.char + .char { margin-top: -1px; }
 .myeongjo { font-family: "Nanum Myeongjo", serif; }
 /* This font draws its characters much smaller than the others. */
-.handwriting { font-family: "Nanum Pen Script", cursive; font-size: 64px; }
-.sound { min-height: 1.4em; font-size: 17px; line-height: 1.4; color: var(--accent); }
+.handwriting { font-family: "Nanum Pen Script", cursive; font-size: 27px; }
+.sound { min-height: 1.4em; margin-top: 3px; font-size: 12px; line-height: 1.4; color: var(--accent); white-space: nowrap; }
 
 .delete, #backspace {
   display: grid;
   place-items: center;
-  width: 64px;
+  width: 48px;
   padding: 0;
   border: 0;
   background: none;
@@ -65,9 +74,9 @@ body {
   transition: background-color .12s, color .12s;
   -webkit-tap-highlight-color: transparent;
 }
-.delete { min-height: 36px; height: 36px; margin: 0 auto; font-size: 22px; line-height: 1; }
+.delete { min-height: 36px; height: 36px; font-size: 20px; line-height: 1; }
 /* Level with the first row of characters, below the row of delete buttons. */
-#backspace { height: 64px; margin-top: 36px; }
+#backspace { height: 48px; margin: 36px 0 0 8px; }
 
 /* Hover is only for pointers that can hover, so it doesn't stick after a tap. */
 @media (hover: hover) {
