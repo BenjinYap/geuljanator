@@ -176,18 +176,37 @@ function element(tag, className, ...content) {
   return node;
 }
 
-// Every geulja is a column: a delete button, the character in each font, then its romanization.
 const FONTS = ['gothic', 'myeongjo', 'handwriting'];
+const CELL = 28;
+let perRow = 1;
 
-function renderSentence() {
-  $('sentence').replaceChildren(...items.map((item) => {
+// Each font's line is one plain run of text, so the browser selects it like any other text. That
+// is also why long sentences are split into rows here: the lines have to break at the same place.
+function rowOf(row) {
+  const deletes = row.map((item) => {
     const x = element('button', 'delete', '×');
     x.type = 'button';
     x.ariaLabel = item.pending ? 'Delete' : `Delete ${item.char}`;
     x.addEventListener('click', () => remove(item));
-    const rows = FONTS.map((font) => element('div', `char ${font}`, item.pending ? '…' : item.char));
-    return element('div', 'geulja', x, ...rows, element('div', 'sound', item.pending ? '' : romanize(item.char)));
-  }), $('backspace'));
+    return x;
+  });
+  const lines = FONTS.map((font) => {
+    const line = element('div', `line ${font}`);
+    line.append(...row.map((item) => (item.pending ? element('span', 'pending', '…') : item.char)));
+    line.normalize();
+    return line;
+  });
+  const sounds = row.map((item) => element('div', 'sound', item.pending ? '' : romanize(item.char)));
+  return element('div', 'row', element('div', 'columns',
+    element('div', 'cells', ...deletes), ...lines, element('div', 'cells', ...sounds)));
+}
+
+function renderSentence() {
+  const backspace = $('backspace');
+  const rows = [];
+  for (let i = 0; i < items.length; i += perRow) rows.push(rowOf(items.slice(i, i + perRow)));
+  (rows.at(-1) ?? $('sentence')).append(backspace);
+  $('sentence').replaceChildren(...(rows.length ? rows : [backspace]));
   $('empty').hidden = items.length > 0;
   $('new').hidden = $('backspace').hidden = items.length === 0;
   renderTranslateButton();
@@ -301,6 +320,14 @@ new ResizeObserver(() => {
   pad.height = Math.round(pad.clientHeight * devicePixelRatio);
   renderPad();
 }).observe(pad);
+
+// Leaves room for the section's padding and borders (42px) and the backspace button (54px).
+new ResizeObserver(() => {
+  const fits = Math.max(1, Math.floor(($('output').clientWidth - 96) / CELL));
+  if (fits === perRow) return;
+  perRow = fits;
+  renderSentence();
+}).observe($('output'));
 
 renderSentence();
 localStorage.getItem(PASSCODE_KEY) ? showApp() : showGate();
