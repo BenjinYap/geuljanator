@@ -9,7 +9,7 @@
   --muted: #b9aa9d;
   --accent: #ff9233;
   /* Width of one character in the sentence. */
-  --cell: 28px;
+  --cell: 22px;
 }
 
 * { box-sizing: border-box; }
